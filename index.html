@@ -819,7 +819,7 @@
   /* ------------------------------ 敌人 ------------------------------ */
   var enemies = [];
   var enemyHitMeshes = [];
-  var ENEMY_TOTAL = 7;
+  var ENEMY_TOTAL = 6;
 
   function makeSoldier() {
     var g = new THREE.Group();
@@ -1201,6 +1201,7 @@
     player.health = 100; player.mag = 30; player.reserve = 120;
     player.reloading = false; player.reloadTimer = 0;
     player.kills = 0; player.fireCd = 0; player.crouch = false; player.ads = false;
+    player.lastHitT = elapsed;
     resetZone();
     for (var i = 0; i < enemies.length; i++) respawnEnemy(enemies[i]);
     for (var j = 0; j < pickups.length; j++) {
@@ -1234,6 +1235,7 @@
   function applyDamage(amount, silent) {
     if (state !== 'playing') return;
     player.health -= amount;
+    player.lastHitT = elapsed;
     vignetteT = Math.max(vignetteT, Math.min(1, amount * 0.06 + 0.12));
     if (!silent) beep(140, 0.12, 0.09, 'sawtooth');
     if (player.health <= 0) {
@@ -1451,6 +1453,11 @@
     player.fireCd = Math.max(0, player.fireCd - dt);
     if (mouseDown) tryShoot();
 
+    // 脱战缓慢回血（Demo 友好设定）
+    if (player.health > 0 && player.health < 100 && elapsed - player.lastHitT > 6) {
+      player.health = Math.min(100, player.health + 4 * dt);
+    }
+
     if (player.reloading) {
       player.reloadTimer -= dt;
       if (player.reloadTimer <= 0) {
@@ -1580,14 +1587,14 @@
       e.fireCd -= dt;
       if (e.los && dist < 50) e.aimTime += dt; else e.aimTime = 0;
       if (e.los && dist < 48 && e.aimTime > 0.55 && e.fireCd <= 0) {
-        e.fireCd = rand(1.4, 2.5) * (dist > 28 ? 1.25 : 1);
+        e.fireCd = rand(1.7, 2.9) * (dist > 28 ? 1.25 : 1);
         var gunPos = new THREE.Vector3(
           e.group.position.x + Math.sin(e.group.rotation.y) * 0.34,
           e.group.position.y + 1.2,
           e.group.position.z + Math.cos(e.group.rotation.y) * 0.34
         );
         var eyePos = new THREE.Vector3(player.pos.x, player.pos.y + (player.crouch ? 1.0 : 1.45), player.pos.z);
-        var acc = clamp(0.5 - dist * 0.009, 0.08, 0.5);
+        var acc = clamp(0.45 - dist * 0.008, 0.06, 0.45);
         if (player.crouch) acc *= 0.7;
         if (Math.hypot(player.vel.x, player.vel.z) > 4) acc *= 0.75;
         var hit = Math.random() < acc;
@@ -1600,7 +1607,7 @@
         spawnTracer(gunPos, aimPoint, 0xffb066);
         var vol = clamp(0.24 - dist * 0.004, 0.03, 0.22);
         playShot(vol, rand(0.72, 0.86));
-        if (hit) applyDamage(rand(5, 9), false);
+        if (hit) applyDamage(rand(5, 8), false);
       }
     }
     $('alive').textContent = aliveCount;
