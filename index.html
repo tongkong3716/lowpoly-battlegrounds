@@ -223,7 +223,7 @@
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   var scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xc9a291, 90, 400);
+  scene.fog = new THREE.Fog(0xc6d2d4, 95, 430);
 
   var camera = new THREE.PerspectiveCamera(76, window.innerWidth / window.innerHeight, 0.05, 900);
   camera.rotation.order = 'YXZ';
@@ -235,14 +235,13 @@
     c.width = 32; c.height = 512;
     var g = c.getContext('2d');
     var grd = g.createLinearGradient(0, 0, 0, 512);
-    grd.addColorStop(0.00, '#1d2b4e');
-    grd.addColorStop(0.20, '#38456f');
-    grd.addColorStop(0.38, '#6a6491');
-    grd.addColorStop(0.54, '#9d7790');
-    grd.addColorStop(0.66, '#cc8f7b');
-    grd.addColorStop(0.78, '#eeae82');
-    grd.addColorStop(0.90, '#f8cd9c');
-    grd.addColorStop(1.00, '#fde3b6');
+    grd.addColorStop(0.00, '#3d76b4');
+    grd.addColorStop(0.26, '#6a9dcb');
+    grd.addColorStop(0.47, '#96bbd4');
+    grd.addColorStop(0.64, '#bed0d6');
+    grd.addColorStop(0.78, '#dfdcc8');
+    grd.addColorStop(0.90, '#f0dcb4');
+    grd.addColorStop(1.00, '#f6e2bd');
     g.fillStyle = grd; g.fillRect(0, 0, 32, 512);
     var tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -280,7 +279,7 @@
       new THREE.PlaneGeometry(1700, 1700),
       new THREE.MeshBasicMaterial({
         map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false,
-        opacity: 0.5, color: 0xffc9a8, side: THREE.DoubleSide
+        opacity: 0.55, side: THREE.DoubleSide
       })
     );
     plane.rotation.x = -Math.PI / 2;
@@ -288,17 +287,17 @@
     scene.add(plane);
   })();
 
-  var hemi = new THREE.HemisphereLight(0x9aa2cc, 0x4a4032, 0.72);
+  var hemi = new THREE.HemisphereLight(0xcfe2f5, 0x5e6a44, 0.78);
   scene.add(hemi);
-  scene.add(new THREE.AmbientLight(0xffe0c0, 0.18));
-  var sun = new THREE.DirectionalLight(0xffb478, 1.9);
-  sun.position.set(96, 40, 34);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.16));
+  var sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
+  sun.position.set(66, 92, 38);
   sun.castShadow = true;
   sun.shadow.mapSize.width = 4096;
   sun.shadow.mapSize.height = 4096;
-  sun.shadow.camera.left = -95; sun.shadow.camera.right = 95;
-  sun.shadow.camera.top = 95; sun.shadow.camera.bottom = -95;
-  sun.shadow.camera.near = 1; sun.shadow.camera.far = 340;
+  sun.shadow.camera.left = -70; sun.shadow.camera.right = 70;
+  sun.shadow.camera.top = 70; sun.shadow.camera.bottom = -70;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 260;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
   sun.shadow.camera.updateProjectionMatrix();
@@ -306,7 +305,7 @@
   scene.add(sun.target);
 
   // 天空反光补光，压掉纯黑的暗面
-  var fill = new THREE.DirectionalLight(0x7688c4, 0.42);
+  var fill = new THREE.DirectionalLight(0xa9c7e8, 0.4);
   fill.position.set(-60, 50, -70);
   scene.add(fill);
 
@@ -383,9 +382,9 @@
         scene.add(m);
       }
     }
-    peak(272, 350, 42, 82, 54, 92, 0x6b7093, 22, 16, 0.22);   // 最远的淡蓝山脉
-    peak(232, 268, 26, 52, 40, 70, 0x5c6382, 20, 10, 0.2);    // 中景
-    peak(186, 212, 12, 26, 26, 46, 0x4c5647, 28, 6, 0.18);    // 近处环形丘陵
+    peak(272, 350, 42, 82, 54, 92, 0x9db0c2, 22, 16, 0.22);   // 最远的淡蓝山脉
+    peak(232, 268, 26, 52, 40, 70, 0x8b9fa6, 20, 10, 0.2);    // 中景
+    peak(186, 212, 12, 26, 26, 46, 0x73836b, 28, 6, 0.18);    // 近处环形丘陵
   })();
 
   /* ------------------------------ 材质 ------------------------------ */
@@ -2583,7 +2582,7 @@
     // 阴影相机跟随玩家，保证走到哪都有影子
     var followX = (state === 'playing') ? player.pos.x : 0;
     var followZ = (state === 'playing') ? player.pos.z : 0;
-    sun.position.set(followX + 96, 40, followZ + 34);
+    sun.position.set(followX + 66, 92, followZ + 38);
     sun.target.position.set(followX, 0, followZ);
     sun.target.updateMatrixWorld();
     weapon.visible = (state === 'playing') && deployT <= 0;
